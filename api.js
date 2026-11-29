@@ -18,7 +18,11 @@
 
   // ---------------------------------------------------------------- Supabase
   function supaBackend() {
-    var sb = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
+    // Session gardée sur l'appareil et renouvelée automatiquement : on reste connecté
+    // jusqu'à « Se déconnecter ».
+    var sb = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY, {
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+    });
     function apply(q, f) {
       f = f || {};
       Object.keys(f.eq || {}).forEach(function (k) { q = q.eq(k, f.eq[k]); });

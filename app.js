@@ -1043,7 +1043,7 @@
     function draw() {
       var demo = db.demo ? '<div class="card" style="margin-bottom:16px"><b>Mode démo</b><p class="small muted">Aucune base n\'est encore branchée : teste l\'appli avec des comptes fictifs.</p>' +
         '<div class="actions"><button class="btn primary" data-demo="coach@demo">Entrer comme coach</button><button class="btn" data-demo="lea@demo">Entrer comme athlète</button></div></div>' : '';
-      $('#app').innerHTML = '<div class="auth"><div class="logo"><img src="logo.png" alt="' + esc(APP_NAME) + '"><span class="muted small">Programmation · retours · vidéos</span></div>' + demo +
+      $('#app').innerHTML = '<div class="auth"><div class="logo"><img src="logo.png" alt="' + esc(APP_NAME) + '"></div>' + demo +
         (msg ? '<div class="card small" style="margin-bottom:12px">' + esc(msg) + '</div>' : '') +
         '<div class="seg"><button class="' + (mode === 'login' ? 'on' : '') + '" data-mode="login">Connexion</button><button class="' + (mode === 'signup' ? 'on' : '') + '" data-mode="signup">Créer un compte</button></div>' +
         (mode === 'login'
