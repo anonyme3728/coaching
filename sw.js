@@ -1,5 +1,5 @@
 // Service worker : réseau d'abord, cache en secours (l'appli s'ouvre même hors ligne).
-var CACHE = 'coaching-v2';
+var CACHE = 'coaching-v3';
 var SHELL = ['./', 'index.html', 'styles.css', 'config.js', 'api.js', 'app.js', 'logo.png', 'icon-192.png', 'manifest.webmanifest'];
 
 self.addEventListener('install', function (e) {
@@ -14,7 +14,7 @@ self.addEventListener('fetch', function (e) {
   var url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin) return; // Supabase : jamais en cache
   e.respondWith(
-    fetch(e.request).then(function (res) {
+    fetch(e.request, { cache: 'no-cache' }).then(function (res) {
       var copy = res.clone();
       caches.open(CACHE).then(function (c) { c.put(e.request, copy); });
       return res;

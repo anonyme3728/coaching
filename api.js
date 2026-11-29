@@ -18,10 +18,22 @@
 
   // ---------------------------------------------------------------- Supabase
   function supaBackend() {
-    // Session gardée sur l'appareil et renouvelée automatiquement : on reste connecté
-    // jusqu'à « Se déconnecter ».
+    // « Rester connecté » coché (par défaut) : session gardée sur l'appareil et renouvelée
+    // automatiquement jusqu'à « Se déconnecter ». Décoché : session effacée à la fermeture.
+    var REM = 'cc-remember';
+    function remember() { try { return localStorage.getItem(REM) !== '0'; } catch (e) { return true; } }
+    var store = {
+      getItem: function (k) { try { return localStorage.getItem(k) || sessionStorage.getItem(k); } catch (e) { return null; } },
+      setItem: function (k, v) {
+        try {
+          if (remember()) { localStorage.setItem(k, v); sessionStorage.removeItem(k); }
+          else { sessionStorage.setItem(k, v); localStorage.removeItem(k); }
+        } catch (e) { }
+      },
+      removeItem: function (k) { try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch (e) { } }
+    };
     var sb = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY, {
-      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storage: store }
     });
     function apply(q, f) {
       f = f || {};
@@ -38,6 +50,8 @@
 
     return {
       demo: false, uid: uid, MAX_VIDEO: MAX_VIDEO,
+      remember: remember,
+      setRemember: function (on) { try { localStorage.setItem(REM, on ? '1' : '0'); } catch (e) { } },
       select: async function (t, f) { if (emptyIn(f)) return []; return chk(await apply(sb.from(t).select('*'), f)); },
       insert: async function (t, row) { return chk(await sb.from(t).insert(row).select().single()); },
       upsert: async function (t, row, onConflict) { return chk(await sb.from(t).upsert(row, { onConflict: onConflict }).select().single()); },
@@ -115,6 +129,7 @@
 
     return {
       demo: true, uid: uid, MAX_VIDEO: MAX_VIDEO,
+      remember: function () { return true; }, setRemember: function () { },
       select: async function (t, f) {
         f = f || {};
         var rows = table(t).filter(function (r) { return match(r, f); });

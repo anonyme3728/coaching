@@ -1049,12 +1049,14 @@
         (mode === 'login'
           ? '<form id="aform"><label class="f">E-mail</label><input type="email" id="au-email" autocomplete="email" required>' +
             '<label class="f">Mot de passe</label><input type="password" id="au-pw" autocomplete="current-password" required>' +
+            '<label class="switch"><input type="checkbox" id="au-rem"' + (db.remember() ? ' checked' : '') + '> Rester connecté</label>' +
             '<div class="actions"><button class="btn primary block" type="submit">Se connecter</button></div>' +
             '<p style="text-align:center"><a href="#" id="forgot" class="small">Mot de passe oublié ?</a></p></form>'
           : '<form id="aform"><label class="f">Prénom et nom</label><input type="text" id="au-name" autocomplete="name" required>' +
             '<label class="f">E-mail</label><input type="email" id="au-email" autocomplete="email" required>' +
             '<label class="f">Mot de passe (8 caractères min.)</label><input type="password" id="au-pw" autocomplete="new-password" minlength="8" maxlength="72" required>' +
             '<label class="f">Code d\'invitation du coach</label><input type="text" id="au-code" value="' + esc(invite) + '" placeholder="Ex. K7P2QX" style="text-transform:uppercase">' +
+            '<label class="switch"><input type="checkbox" id="au-rem"' + (db.remember() ? ' checked' : '') + '> Rester connecté</label>' +
             '<p class="small muted">Le tout premier compte créé devient le compte coach (pas besoin de code).</p>' +
             '<div class="actions"><button class="btn primary block" type="submit">Créer mon compte</button></div></form>') + '</div>';
       on('[data-mode]', 'click', function (e, el) { mode = el.dataset.mode; msg = ''; draw(); });
@@ -1062,6 +1064,7 @@
       $('#aform').onsubmit = async function (e) {
         e.preventDefault();
         var btn = $('button[type=submit]', this); busy(btn, true, 'Patiente…');
+        db.setRemember($('#au-rem').checked);
         try {
           if (mode === 'login') { await db.signIn($('#au-email').value.trim(), $('#au-pw').value); await boot(); }
           else {
