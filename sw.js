@@ -1,6 +1,6 @@
 // Service worker : réseau d'abord, cache en secours (l'appli s'ouvre même hors ligne).
-var CACHE = 'coaching-v1';
-var SHELL = ['./', 'index.html', 'styles.css', 'config.js', 'api.js', 'app.js', 'icon.svg', 'manifest.webmanifest'];
+var CACHE = 'coaching-v2';
+var SHELL = ['./', 'index.html', 'styles.css', 'config.js', 'api.js', 'app.js', 'logo.png', 'icon-192.png', 'manifest.webmanifest'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); }).then(function () { return self.skipWaiting(); }));

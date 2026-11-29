@@ -19,7 +19,7 @@ create table if not exists public.programs (
   id uuid primary key default gen_random_uuid(),
   name text not null,
   description text not null default '',
-  color text not null default '#ff5a1f',
+  color text not null default '#6cace3',
   created_at timestamptz not null default now()
 );
 

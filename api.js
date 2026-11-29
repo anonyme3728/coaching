@@ -3,7 +3,9 @@
 (function () {
   'use strict';
   var cfg = window.APP_CONFIG || {};
-  var DEMO = !cfg.SUPABASE_URL;
+  // ?demo force la démo, seulement en local (aperçus sur le PC)
+  var LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  var DEMO = !cfg.SUPABASE_URL || (LOCAL && /[?&]demo\b/.test(location.search));
 
   function uid() {
     if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
@@ -185,8 +187,8 @@
         { id: ines, full_name: 'Inès Bernard', role: 'athlete', email: 'ines@demo', created_at: now }
       ],
       programs: [
-        { id: prog, name: 'Haltéro – Groupe', description: 'Programmation commune du club', color: '#ff5a1f', created_at: now },
-        { id: prog2, name: 'Suivi perso – Tom', description: 'Préparation championnat', color: '#3fa7ff', created_at: now }
+        { id: prog, name: 'Haltéro – Groupe', description: 'Programmation commune du club', color: '#6cace3', created_at: now },
+        { id: prog2, name: 'Suivi perso – Tom', description: 'Préparation championnat', color: '#ff8a3d', created_at: now }
       ],
       program_members: [
         { program_id: prog, athlete_id: lea }, { program_id: prog, athlete_id: tom },

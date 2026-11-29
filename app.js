@@ -3,13 +3,13 @@
   'use strict';
   var CFG = window.APP_CONFIG || {};
   var db = window.API;
-  var APP_NAME = CFG.APP_NAME || 'Mon Coaching';
+  var APP_NAME = CFG.APP_NAME || 'Clem Coaching';
   document.title = APP_NAME;
 
   // ------------------------------------------------------------ Constantes
   var KINDS = {
     echauffement: ['Échauffement', '#3ccf7a'],
-    haltero: ['Haltérophilie', '#ff5a1f'],
+    haltero: ['Haltérophilie', '#6cace3'],
     force: ['Force', '#ff4d5e'],
     metcon: ['Metcon', '#ffb020'],
     accessoires: ['Accessoires', '#3fa7ff'],
@@ -19,7 +19,7 @@
   var SCORES = { aucun: 'Pas de score', charge: 'Charge (kg)', temps: 'Temps (mm:ss)', reps: 'Répétitions', rounds: 'Tours + reps', texte: 'Texte libre' };
   var LIFTS = ['Arraché', 'Épaulé-jeté', 'Épaulé', 'Jeté', 'Squat clavicule', 'Squat nuque', 'Soulevé de terre',
     'Tirage arraché', 'Tirage épaulé', 'Développé militaire', 'Power snatch', 'Power clean'];
-  var COLORS = ['#ff5a1f', '#3fa7ff', '#3ccf7a', '#ffb020', '#a777ff', '#ff4d5e', '#14c8b4'];
+  var COLORS = ['#6cace3', '#ff8a3d', '#3ccf7a', '#ffb020', '#a777ff', '#ff4d5e', '#14c8b4'];
 
   var I = {
     logo: '<svg viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="16" fill="#ff5a1f"/><rect x="10" y="22" width="6" height="20" rx="2" fill="#fff"/><rect x="18" y="18" width="6" height="28" rx="2" fill="#fff"/><rect x="40" y="18" width="6" height="28" rx="2" fill="#fff"/><rect x="48" y="22" width="6" height="20" rx="2" fill="#fff"/><rect x="24" y="30" width="16" height="4" rx="2" fill="#fff"/></svg>',
@@ -190,7 +190,7 @@
   }
   function renderShell() {
     $('#app').innerHTML =
-      '<header class="top"><div class="brand">' + I.logo + esc(APP_NAME) + '</div>' +
+      '<header class="top"><div class="brand"><img src="logo.png" alt="' + esc(APP_NAME) + '"></div>' +
       '<div class="row">' + (db.demo ? '<span class="pill demo">Démo</span>' : '') +
       '<span class="pill">' + (isCoach() ? 'Coach' : 'Athlète') + '</span></div></header>' +
       '<main id="view"></main>' +
@@ -1016,7 +1016,7 @@
     function draw() {
       var demo = db.demo ? '<div class="card" style="margin-bottom:16px"><b>Mode démo</b><p class="small muted">Aucune base n\'est encore branchée : teste l\'appli avec des comptes fictifs.</p>' +
         '<div class="actions"><button class="btn primary" data-demo="coach@demo">Entrer comme coach</button><button class="btn" data-demo="lea@demo">Entrer comme athlète</button></div></div>' : '';
-      $('#app').innerHTML = '<div class="auth"><div class="logo">' + I.logo + '<b>' + esc(APP_NAME) + '</b><span class="muted small">Programmation · retours · vidéos</span></div>' + demo +
+      $('#app').innerHTML = '<div class="auth"><div class="logo"><img src="logo.png" alt="' + esc(APP_NAME) + '"><span class="muted small">Programmation · retours · vidéos</span></div>' + demo +
         (msg ? '<div class="card small" style="margin-bottom:12px">' + esc(msg) + '</div>' : '') +
         '<div class="seg"><button class="' + (mode === 'login' ? 'on' : '') + '" data-mode="login">Connexion</button><button class="' + (mode === 'signup' ? 'on' : '') + '" data-mode="signup">Créer un compte</button></div>' +
         (mode === 'login'
@@ -1054,7 +1054,7 @@
     draw();
   }
   function viewNewPassword() {
-    $('#app').innerHTML = '<div class="auth"><div class="logo">' + I.logo + '<b>Nouveau mot de passe</b></div>' +
+    $('#app').innerHTML = '<div class="auth"><div class="logo"><img src="logo.png" alt=""><b>Nouveau mot de passe</b></div>' +
       '<form id="npform"><input type="password" id="np" placeholder="6 caractères minimum" minlength="6" required autocomplete="new-password">' +
       '<div class="actions"><button class="btn primary block" type="submit">Enregistrer</button></div></form></div>';
     $('#npform').onsubmit = async function (e) {
