@@ -1,5 +1,5 @@
 // Service worker : réseau d'abord, cache en secours (l'appli s'ouvre même hors ligne).
-var CACHE = 'coaching-v3';
+var CACHE = 'coaching-v4';
 var SHELL = ['./', 'index.html', 'styles.css', 'config.js', 'api.js', 'app.js', 'logo.png', 'icon-192.png', 'manifest.webmanifest'];
 
 self.addEventListener('install', function (e) {

@@ -256,3 +256,9 @@ video { width: 100%; max-height: 70vh; border-radius: 12px; background: #000; ma
 .ch-dot { fill: var(--bg); stroke: var(--accent); stroke-width: 2; }
 .ch-dot.last { fill: var(--accent); }
 .ch-val { fill: var(--text); font-size: 11px; font-weight: 800; }
+
+/* iPhone (appli installée) : une page plus courte que l'écran décale la barre du bas.
+   On force chaque page à remplir au moins tout l'écran. */
+html { min-height: 100%; background: var(--bg); }
+body { min-height: 100vh; min-height: 100lvh; }
+main { min-height: 100vh; min-height: 100lvh; }
