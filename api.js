@@ -202,7 +202,7 @@
       ],
       blocks: [
         { id: b[0], session_id: s1, position: 0, kind: 'echauffement', title: 'Échauffement', content: '10 min de mobilité épaules / hanches\n3 tours : 10 overhead squats barre vide, 5 muscle snatch', lift: '', score_type: 'aucun', created_at: now },
-        { id: b[1], session_id: s1, position: 1, kind: 'haltero', title: 'Arraché', content: '3 x 2 @ 70%\n3 x 2 @ 75%\n3 x 1 @ 80%', lift: 'Arraché', score_type: 'charge', created_at: now },
+        { id: b[1], session_id: s1, position: 1, kind: 'haltero', title: 'Arraché', content: '3 x 2 @ 70%\n3 x 2 @ 75%\n3 x 1 @ 80%', note: 'Reste sur les talons, finis bien la tirée avant de passer sous la barre.', lift: 'Arraché', score_type: 'charge', created_at: now },
         { id: b[2], session_id: s1, position: 2, kind: 'force', title: 'Squat clavicule', content: '5 x 3 @ 80%', lift: 'Squat clavicule', score_type: 'charge', created_at: now },
         { id: b[3], session_id: s2, position: 0, kind: 'haltero', title: 'Épaulé-jeté', content: 'Monter jusqu\'à un 1 lourd du jour (max 90%)', lift: 'Épaulé-jeté', score_type: 'charge', created_at: now },
         { id: b[4], session_id: s2, position: 1, kind: 'accessoires', title: 'Gainage', content: '3 x 45 s planche\n3 x 12 hollow rocks', lift: '', score_type: 'aucun', created_at: now },
@@ -211,8 +211,8 @@
         { id: b[7], session_id: s4, position: 0, kind: 'haltero', title: 'Jeté des blocs', content: '6 x 1 @ 85%', lift: 'Jeté', score_type: 'charge', created_at: now }
       ],
       results: [
-        { id: r1, block_id: b[1], athlete_id: lea, score: '62', notes: 'Bonnes sensations, dernière série un peu en avant.', rpe: 8, video_path: null, video_link: '', reviewed: false, created_at: now, updated_at: now },
-        { id: r2, block_id: b[1], athlete_id: tom, score: '85', notes: '', rpe: 7, video_path: null, video_link: '', reviewed: true, created_at: now, updated_at: now }
+        { id: r1, block_id: b[1], athlete_id: lea, score: '62', notes: 'Bonnes sensations, dernière série un peu en avant.', video_path: null, video_link: '', reviewed: false, created_at: now, updated_at: now },
+        { id: r2, block_id: b[1], athlete_id: tom, score: '85', notes: '', video_path: null, video_link: '', reviewed: true, created_at: now, updated_at: now }
       ],
       comments: [
         { id: uid(), result_id: r2, author_id: coach, body: 'Très propre, garde ce timing sur la 2e traction.', created_at: now }
@@ -221,7 +221,11 @@
         { id: uid(), athlete_id: lea, author_id: lea, body: 'Salut coach, je peux décaler la séance de mercredi à jeudi ?', seen: false, created_at: now }
       ],
       records: [
+        { id: uid(), athlete_id: lea, lift: 'Arraché', kg: 64, day: day(-200), created_at: now },
+        { id: uid(), athlete_id: lea, lift: 'Arraché', kg: 68, day: day(-140), created_at: now },
+        { id: uid(), athlete_id: lea, lift: 'Arraché', kg: 71, day: day(-90), created_at: now },
         { id: uid(), athlete_id: lea, lift: 'Arraché', kg: 75, day: day(-30), created_at: now },
+        { id: uid(), athlete_id: lea, lift: 'Épaulé-jeté', kg: 88, day: day(-120), created_at: now },
         { id: uid(), athlete_id: lea, lift: 'Épaulé-jeté', kg: 95, day: day(-30), created_at: now },
         { id: uid(), athlete_id: lea, lift: 'Squat clavicule', kg: 110, day: day(-20), created_at: now },
         { id: uid(), athlete_id: tom, lift: 'Arraché', kg: 105, day: day(-40), created_at: now },

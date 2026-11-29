@@ -86,7 +86,7 @@
     if (/Invalid login credentials/i.test(m)) return 'E-mail ou mot de passe incorrect.';
     if (/Email not confirmed/i.test(m)) return "Confirme d'abord ton e-mail (regarde ta boîte mail).";
     if (/already registered/i.test(m)) return 'Un compte existe déjà avec cet e-mail.';
-    if (/Password should be/i.test(m)) return 'Mot de passe trop court (6 caractères minimum).';
+    if (/Password should be/i.test(m)) return 'Mot de passe trop court (8 caractères minimum).';
     if (/Failed to fetch|NetworkError/i.test(m)) return 'Pas de connexion internet.';
     if (/exceeded the maximum allowed size|Payload too large/i.test(m)) return 'Vidéo trop lourde (50 Mo max).';
     return m;
@@ -125,13 +125,6 @@
     if (type === 'rounds') return score + ' (tours + reps)';
     return String(score);
   }
-  function scoreValue(type, s) {
-    s = String(s || '').trim();
-    if (type === 'charge' || type === 'reps') return parseFloat(s.replace(',', '.')) || 0;
-    if (type === 'temps') { var p = s.split(':').map(Number); return p.length === 2 ? p[0] * 60 + p[1] : p.length === 3 ? p[0] * 3600 + p[1] * 60 + p[2] : Number(s) || 0; }
-    if (type === 'rounds') { var r = s.split('+').map(function (x) { return parseInt(x, 10) || 0; }); return r[0] * 1000 + (r[1] || 0); }
-    return 0;
-  }
   function bestRecords(records) {
     var best = {};
     records.forEach(function (r) { if (!best[r.lift] || Number(r.kg) > Number(best[r.lift].kg)) best[r.lift] = r; });
@@ -167,7 +160,7 @@
     for (var i = 0; i < existing.length; i++) if (keep.indexOf(existing[i].id) < 0) await db.remove('blocks', { eq: { id: existing[i].id } });
     for (var j = 0; j < s.blocks.length; j++) {
       var b = s.blocks[j];
-      var br = { session_id: saved.id, position: j, kind: b.kind, title: b.title, content: b.content, lift: b.lift || '', score_type: b.score_type };
+      var br = { session_id: saved.id, position: j, kind: b.kind, title: b.title, content: b.content, note: b.note || '', lift: b.lift || '', score_type: b.score_type };
       if (b.id) await db.update('blocks', b.id, br); else await db.insert('blocks', br);
     }
     return saved;
@@ -178,7 +171,7 @@
     return saveSession({
       id: null, program_id: programId || src.program_id, day: day, title: src.title, notes: src.notes,
       published: published == null ? src.published : published,
-      blocks: blocks.map(function (b) { return { kind: b.kind, title: b.title, content: b.content, lift: b.lift, score_type: b.score_type }; })
+      blocks: blocks.map(function (b) { return { kind: b.kind, title: b.title, content: b.content, note: b.note || '', lift: b.lift, score_type: b.score_type }; })
     });
   }
 
@@ -330,7 +323,7 @@
   }
 
   // ---------- Éditeur de séance ----------
-  function newBlock(kind) { return { id: null, kind: kind || 'haltero', title: '', content: '', lift: '', score_type: 'charge' }; }
+  function newBlock(kind) { return { id: null, kind: kind || 'haltero', title: '', content: '', note: '', lift: '', score_type: 'charge' }; }
   async function vEditor(id, q) {
     var v = view();
     if (!S.programs.length) return go('#/programmes');
@@ -351,7 +344,7 @@
       s.notes = $('#e-notes').value; s.published = $('#e-pub').checked;
       $$('.eblock').forEach(function (el, i) {
         var b = s.blocks[i];
-        b.kind = $('.b-kind', el).value; b.title = $('.b-title', el).value.trim(); b.content = $('.b-content', el).value;
+        b.kind = $('.b-kind', el).value; b.title = $('.b-title', el).value.trim(); b.content = $('.b-content', el).value; b.note = $('.b-note', el).value;
         b.lift = $('.b-lift', el).value; b.score_type = $('.b-score', el).value;
       });
     }
@@ -367,6 +360,7 @@
         Object.keys(KINDS).map(function (k) { return opt(k, KINDS[k][0], b.kind); }).join('') + '</select></div>' +
         '<div><label class="f">Titre</label><input type="text" class="b-title" value="' + esc(b.title) + '" placeholder="Ex. Arraché"></div></div>' +
         '<label class="f">Contenu</label><textarea class="b-content" placeholder="Ex.&#10;3 x 2 @ 75%&#10;3 x 1 @ 80%">' + esc(b.content) + '</textarea>' +
+        '<label class="f">Note pour l\'athlète (facultatif)</label><textarea class="b-note" style="min-height:60px" placeholder="Ex. Reste sur les talons, tire jusqu\'en haut">' + esc(b.note || '') + '</textarea>' +
         '<div class="grid2"><div><label class="f">% calculés sur le record de</label><select class="b-lift">' + opt('', '— aucun —', b.lift) +
         LIFTS.map(function (l) { return opt(l, l, b.lift); }).join('') +
         (b.lift && LIFTS.indexOf(b.lift) < 0 ? opt(b.lift, b.lift, b.lift) : '') + '</select></div>' +
@@ -449,7 +443,7 @@
         '<div class="grow"><div class="spread"><b>' + esc(nameOf(r.athlete_id)) + '</b><span class="small muted">' + esc(ago(r.updated_at || r.created_at)) + '</span></div>' +
         '<div class="small muted">' + esc(s.day ? dayLabel(s.day) : '') + ' · ' + esc(b.title || '') + '</div></div></div>' +
         '<div class="spread" style="margin-top:8px"><span>' + (r.score ? '<b>' + esc(fmtScore(b.score_type, r.score)) + '</b>' : '<span class="muted">Pas de score</span>') +
-        (r.rpe ? ' <span class="muted small">· RPE ' + esc(r.rpe) + '</span>' : '') + '</span>' +
+        '</span>' +
         '<span class="row">' + (r.video_path || r.video_link ? '<span class="tag">' + 'Vidéo' + '</span>' : '') +
         (r.reviewed ? '<span class="chip-ok">Vu</span>' : '<span class="chip-todo">À voir</span>') + '</span></div>' +
         (r.notes ? '<div class="small" style="margin-top:6px">« ' + esc(r.notes.length > 120 ? r.notes.slice(0, 120) + '…' : r.notes) + ' »</div>' : '') + '</a>';
@@ -475,10 +469,9 @@
       '<div class="row" style="margin-bottom:12px">' + avatar(r.athlete_id, true) + '<div><h1 style="margin:0">' + esc(nameOf(r.athlete_id)) + '</h1>' +
       '<div class="muted small">' + esc(s.day ? dayLabel(s.day, true) : '') + ' · ' + esc(s.title || '') + '</div></div></div>' +
       '<div class="card bar" style="--c:' + (KINDS[b.kind] || KINDS.autre)[1] + '">' + kindTag(b.kind) + '<h3 style="margin-top:4px">' + esc(b.title) + '</h3>' +
-      '<pre class="content small" style="margin-top:6px">' + withKg(b.content, max) + '</pre></div>' +
+      '<pre class="content small" style="margin-top:6px">' + withKg(b.content, max) + '</pre>' + noteHtml(b.note) + '</div>' +
       '<div class="card"><div class="kv">' +
       '<div>Résultat<br><b class="score">' + esc(fmtScore(b.score_type, r.score) || '—') + '</b></div>' +
-      (r.rpe ? '<div>RPE<br><b class="score">' + esc(r.rpe) + '</b></div>' : '') +
       (max ? '<div>Record ' + esc(b.lift) + '<br><b class="score">' + max + ' kg</b></div>' : '') + '</div>' +
       (r.notes ? '<p style="margin:10px 0 0">' + esc(r.notes) + '</p>' : '') +
       (url ? '<video src="' + esc(url) + '" controls playsinline preload="metadata"></video>' : '') +
@@ -772,7 +765,6 @@
     var max = b.lift && best[b.lift] ? Number(best[b.lift].kg) : null;
     var r = (await db.select('results', { eq: { block_id: id, athlete_id: S.me.id } }))[0];
     var comments = r ? await db.select('comments', { eq: { result_id: r.id }, order: ['created_at'] }) : [];
-    var all = b.score_type !== 'aucun' && b.score_type !== 'texte' ? await db.select('results', { eq: { block_id: id } }) : [];
     var url = r && r.video_path ? await db.fileUrl(r.video_path) : '';
     var K = KINDS[b.kind] || KINDS.autre;
 
@@ -784,13 +776,11 @@
     }
     v.innerHTML = backLink('#/', s.day ? dayLabel(s.day, true) : 'Séances') +
       '<div class="card bar" style="--c:' + K[1] + '">' + kindTag(b.kind) + '<h1 style="margin:4px 0 8px">' + esc(b.title) + '</h1>' +
-      '<pre class="content">' + withKg(b.content, max) + '</pre>' +
+      '<pre class="content">' + withKg(b.content, max) + '</pre>' + noteHtml(b.note) +
       (b.lift ? '<div class="small muted" style="margin-top:8px">' + (max ? '% calculés sur ton record ' + esc(b.lift) + ' : <b>' + max + ' kg</b>' :
         'Ajoute ton record ' + esc(b.lift) + ' dans <a href="#/records">Records</a> pour voir les charges en kg.') + '</div>' : '') + '</div>' +
       '<h2>' + (r ? 'Mon résultat' : 'Noter ma séance') + '</h2>' +
       '<form id="rform" class="card">' + scoreInput +
-      '<label class="f">Ressenti (RPE 1 à 10)</label><select id="r-rpe"><option value="">—</option>' +
-      [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(function (n) { return '<option' + (r && r.rpe === n ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select>' +
       '<label class="f">Commentaire pour le coach</label><textarea id="r-notes" placeholder="Sensations, douleur, charge de chaque série…">' + esc(r ? r.notes : '') + '</textarea>' +
       '<label class="f">Vidéo</label>' +
       (url ? '<video src="' + esc(url) + '" controls playsinline preload="metadata"></video><label class="switch"><input type="checkbox" id="r-delvid"> Supprimer cette vidéo</label>' : '') +
@@ -799,8 +789,7 @@
       '<div class="actions"><button class="btn primary block" type="submit">' + I.check + (r ? 'Mettre à jour' : 'Envoyer au coach') + '</button></div>' +
       (r ? '<div class="small muted">' + (r.reviewed ? 'Vu par le coach' : 'En attente du coach') + ' · envoyé ' + esc(ago(r.updated_at || r.created_at)) + '</div>' : '') + '</form>' +
       (r ? '<h2>Retours du coach</h2><div class="card">' + commentsHtml(comments) + '</div>' +
-        '<form id="cform" class="card"><textarea id="cbody" placeholder="Répondre au coach…" required></textarea><div class="actions"><button class="btn" type="submit">' + I.send + 'Répondre</button></div></form>' : '') +
-      (all.length > 1 || (all.length === 1 && !r) ? '<h2>Classement</h2><div class="card">' + boardHtml(b, all) + '</div>' : '');
+        '<form id="cform" class="card"><textarea id="cbody" placeholder="Répondre au coach…" required></textarea><div class="actions"><button class="btn" type="submit">' + I.send + 'Répondre</button></div></form>' : '');
 
     $('#rform').onsubmit = async function (e) {
       e.preventDefault();
@@ -818,11 +807,12 @@
           if (video_path) db.removeFile(video_path).catch(function () { });
           video_path = path;
         } else if (del && video_path) { await db.removeFile(video_path).catch(function () { }); video_path = null; }
-        var rpe = $('#r-rpe').value;
+        var link = $('#r-link').value.trim();
+        if (link && !/^https?:\/\/[^\s<>"]+$/i.test(link)) { busy(btn, false); return toast('Lien vidéo invalide (il doit commencer par https://).', true); }
         await db.upsert('results', {
-          block_id: id, athlete_id: S.me.id, score: $('#r-score') ? $('#r-score').value.trim() : '',
-          notes: $('#r-notes').value.trim(), rpe: rpe ? Number(rpe) : null, video_path: video_path,
-          video_link: $('#r-link').value.trim(), reviewed: false, updated_at: new Date().toISOString()
+          block_id: id, athlete_id: S.me.id, score: ($('#r-score') ? $('#r-score').value.trim() : '').slice(0, 50),
+          notes: $('#r-notes').value.trim().slice(0, 4000), video_path: video_path,
+          video_link: link.slice(0, 500), reviewed: false, updated_at: new Date().toISOString()
         }, 'block_id,athlete_id');
         toast('Envoyé au coach');
         router();
@@ -835,64 +825,101 @@
       catch (err) { fail(err); }
     };
   }
-  function boardHtml(b, all) {
-    var lower = b.score_type === 'temps';
-    var list = all.filter(function (r) { return r.score; }).sort(function (x, y) {
-      var a = scoreValue(b.score_type, x.score), c = scoreValue(b.score_type, y.score); return lower ? a - c : c - a;
-    });
-    if (!list.length) return '<div class="muted small">Aucun score pour le moment.</div>';
-    return '<table class="board">' + list.map(function (r, i) {
-      return '<tr class="' + (r.athlete_id === S.me.id ? 'me' : '') + '"><td class="n">' + (i + 1) + '</td><td>' + esc(nameOf(r.athlete_id)) + '</td><td class="s">' + esc(fmtScore(b.score_type, r.score)) + '</td></tr>';
-    }).join('') + '</table>';
+  function noteHtml(note) {
+    if (!note || !String(note).trim()) return '';
+    return '<div class="cnote"><span class="cnote-h">Note du coach</span>' + esc(note) + '</div>';
   }
 
   // ---------- Records ----------
+  // Courbe de progression (SVG) : meilleure charge cumulée dans le temps
+  function chartHtml(list) {
+    var pts = list.slice().sort(function (a, b) { return a.day < b.day ? -1 : a.day > b.day ? 1 : 0; });
+    if (pts.length < 2) return '<div class="muted small" style="padding:10px 0">Ajoute un deuxième record sur ce mouvement pour voir ta courbe.</div>';
+    var W = 320, H = 170, L = 34, R = 18, T = 20, B = 26;
+    var t0 = parseIso(pts[0].day).getTime(), t1 = parseIso(pts[pts.length - 1].day).getTime();
+    var kgs = pts.map(function (p) { return Number(p.kg); });
+    var lo = Math.min.apply(null, kgs), hi = Math.max.apply(null, kgs);
+    var pad = Math.max(2, (hi - lo) * 0.15); lo = Math.max(0, lo - pad); hi = hi + pad;
+    function x(p, i) { return t1 > t0 ? L + (parseIso(p.day).getTime() - t0) / (t1 - t0) * (W - L - R) : L + i / (pts.length - 1) * (W - L - R); }
+    function y(kg) { return T + (1 - (kg - lo) / (hi - lo)) * (H - T - B); }
+    var line = pts.map(function (p, i) { return x(p, i).toFixed(1) + ',' + y(Number(p.kg)).toFixed(1); }).join(' ');
+    var area = 'M' + x(pts[0], 0).toFixed(1) + ',' + (H - B) + ' L' + line.split(' ').join(' L') + ' L' + x(pts[pts.length - 1], pts.length - 1).toFixed(1) + ',' + (H - B) + ' Z';
+    var grid = [lo, (lo + hi) / 2, hi].map(function (g) {
+      return '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(g).toFixed(1) + '" y2="' + y(g).toFixed(1) + '" class="ch-grid"/>' +
+        '<text x="' + (L - 6) + '" y="' + (y(g) + 4).toFixed(1) + '" class="ch-ax" text-anchor="end">' + Math.round(g) + '</text>';
+    }).join('');
+    var dots = pts.map(function (p, i) {
+      var last = i === pts.length - 1;
+      return '<circle cx="' + x(p, i).toFixed(1) + '" cy="' + y(Number(p.kg)).toFixed(1) + '" r="' + (last ? 5 : 3.5) + '" class="ch-dot' + (last ? ' last' : '') + '"/>' +
+        (last || i === 0 ? '<text x="' + x(p, i).toFixed(1) + '" y="' + (y(Number(p.kg)) - 9).toFixed(1) + '" class="ch-val" text-anchor="' + (last ? 'end' : 'start') + '">' + esc(p.kg) + '</text>' : '');
+    }).join('');
+    var fmt = function (d) { return parseIso(d).toLocaleDateString('fr-FR', { month: 'short', year: '2-digit' }); };
+    return '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Progression">' + grid +
+      '<path d="' + area + '" class="ch-area"/><polyline points="' + line + '" class="ch-line"/>' + dots +
+      '<text x="' + L + '" y="' + (H - 6) + '" class="ch-ax">' + esc(fmt(pts[0].day)) + '</text>' +
+      '<text x="' + (W - R) + '" y="' + (H - 6) + '" class="ch-ax" text-anchor="end">' + esc(fmt(pts[pts.length - 1].day)) + '</text></svg>';
+  }
   async function vRecords() {
     var v = view();
     var records = await db.select('records', { eq: { athlete_id: S.me.id }, order: ['day', false] });
     var best = bestRecords(records);
-    var lifts = Object.keys(best);
-    var sel = S.pctLift && best[S.pctLift] ? S.pctLift : lifts[0];
-    var html = '<h1>Mes records</h1>' +
-      '<form id="recform" class="card"><div class="grid2"><div><label class="f" style="margin-top:0">Mouvement</label><select id="rec-lift">' +
-      LIFTS.map(function (l) { return '<option>' + esc(l) + '</option>'; }).join('') + '<option value="__autre">Autre…</option></select></div>' +
+    var lifts = Object.keys(best).sort(function (a, b) {
+      var ia = LIFTS.indexOf(a), ib = LIFTS.indexOf(b); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.localeCompare(b, 'fr');
+    });
+    var tab = S.recTab || 'courbe';
+    var html = '<div class="head"><h1>Mes records</h1><button class="btn sm primary" id="rec-add">' + I.plus + 'Ajouter</button></div>' +
+      '<form id="recform" class="card" style="margin-bottom:12px"' + (S.recForm ? '' : ' hidden') + '><div class="grid2"><div><label class="f" style="margin-top:0">Mouvement</label><select id="rec-lift">' +
+      LIFTS.map(function (l) { return '<option' + (l === S.openLift ? ' selected' : '') + '>' + esc(l) + '</option>'; }).join('') + '<option value="__autre">Autre…</option></select></div>' +
       '<div><label class="f" style="margin-top:0">Charge (kg)</label><input type="text" inputmode="decimal" id="rec-kg" placeholder="Ex. 80" required></div></div>' +
-      '<input type="text" id="rec-other" placeholder="Nom du mouvement" style="margin-top:8px" hidden>' +
+      '<input type="text" id="rec-other" placeholder="Nom du mouvement" maxlength="60" style="margin-top:8px" hidden>' +
       '<label class="f">Date</label><input type="date" id="rec-day" value="' + today() + '">' +
-      '<div class="actions"><button class="btn primary" type="submit">' + I.plus + 'Ajouter le record</button></div></form>';
-    if (!lifts.length) html += '<div class="empty" style="margin-top:12px">Ajoute tes records : les pourcentages des séances seront convertis en kg automatiquement.</div>';
-    else {
-      html += '<h2>Meilleures marques</h2><div class="card">' + lifts.map(function (l) {
-        return '<div class="rec"><div><b>' + esc(l) + '</b><div class="small muted">' + esc(dayLabel(best[l].day)) + '</div></div><div class="kg">' + esc(best[l].kg) + ' kg</div></div>';
-      }).join('') + '</div>';
-      html += '<h2>Pourcentages</h2><div class="chips">' + lifts.map(function (l) {
-        return '<button class="chip' + (l === sel ? ' on' : '') + '" data-l="' + esc(l) + '">' + esc(l) + '</button>';
-      }).join('') + '</div><div class="pcts">';
-      for (var pc = 50; pc <= 105; pc += 5) html += '<div><small>' + pc + '%</small><b>' + Math.round(Number(best[sel].kg) * pc / 100) + '</b></div>';
-      html += '</div><h2>Historique</h2><div class="card">' + records.map(function (r) {
-        return '<div class="rec"><div><b>' + esc(r.lift) + '</b> · ' + esc(r.kg) + ' kg<div class="small muted">' + esc(dayLabel(r.day)) + '</div></div>' +
-          '<button class="btn icon sm danger" data-del="' + r.id + '">' + I.x + '</button></div>';
-      }).join('') + '</div>';
-    }
+      '<div class="actions"><button class="btn primary" type="submit">' + I.check + 'Enregistrer</button><button class="btn" type="button" id="rec-cancel">Annuler</button></div></form>';
+    if (!lifts.length) html += '<div class="empty">Ajoute tes records : les pourcentages des séances seront convertis en kg automatiquement.</div>';
+    lifts.forEach(function (l) {
+      var open = S.openLift === l;
+      var list = records.filter(function (r) { return r.lift === l; });
+      html += '<div class="card rlift' + (open ? ' open' : '') + '"><button class="rlift-h" data-open="' + esc(l) + '">' +
+        '<div class="grow" style="text-align:left"><b>' + esc(l) + '</b><div class="small muted">' + esc(dayLabel(best[l].day)) + '</div></div>' +
+        '<span class="kg">' + esc(best[l].kg) + ' kg</span>' + (open ? I.up : I.down) + '</button>';
+      if (open) {
+        html += '<div class="seg" style="margin-top:12px"><button class="' + (tab === 'courbe' ? 'on' : '') + '" data-tab="courbe">Progression</button>' +
+          '<button class="' + (tab === 'pct' ? 'on' : '') + '" data-tab="pct">Pourcentages</button></div>';
+        if (tab === 'courbe') {
+          html += chartHtml(list);
+          var last = list[0];
+          if (last) html += '<div class="spread small muted" style="margin-top:6px"><span>Dernière saisie : ' + esc(last.kg) + ' kg, ' + esc(dayLabel(last.day)) + '</span>' +
+            '<a href="#" data-del="' + esc(last.id) + '">Supprimer</a></div>';
+        } else {
+          html += '<div class="pcts">';
+          for (var pc = 50; pc <= 105; pc += 5) html += '<div><small>' + pc + '%</small><b>' + Math.round(Number(best[l].kg) * pc / 100) + '</b></div>';
+          html += '</div>';
+        }
+      }
+      html += '</div>';
+    });
     v.innerHTML = html;
+    $('#rec-add').onclick = function () { S.recForm = true; $('#recform').hidden = false; $('#rec-kg').focus(); };
+    $('#rec-cancel').onclick = function () { S.recForm = false; $('#recform').hidden = true; };
     $('#rec-lift').onchange = function () { $('#rec-other').hidden = this.value !== '__autre'; };
     $('#recform').onsubmit = async function (e) {
       e.preventDefault();
-      var lift = $('#rec-lift').value === '__autre' ? $('#rec-other').value.trim() : $('#rec-lift').value;
+      var lift = ($('#rec-lift').value === '__autre' ? $('#rec-other').value.trim() : $('#rec-lift').value).slice(0, 60);
       var kg = parseFloat($('#rec-kg').value.replace(',', '.'));
-      if (!lift || !(kg > 0)) return toast('Mouvement et charge obligatoires.', true);
+      if (!lift || !(kg > 0 && kg < 1000)) return toast('Mouvement et charge (en kg) obligatoires.', true);
       try {
         var prev = best[lift];
         await db.insert('records', { athlete_id: S.me.id, lift: lift, kg: kg, day: $('#rec-day').value || today() });
-        S.pctLift = lift;
+        S.openLift = lift; S.recForm = false;
         toast(!prev || kg > Number(prev.kg) ? 'Nouveau record !' : 'Ajouté');
         router();
       } catch (err) { fail(err); }
     };
-    on('[data-l]', 'click', function (e, el) { S.pctLift = el.dataset.l; router(); });
+    on('[data-open]', 'click', function (e, el) { S.openLift = S.openLift === el.dataset.open ? null : el.dataset.open; router(); });
+    on('.rlift [data-tab]', 'click', function (e, el) { S.recTab = el.dataset.tab; router(); });
     on('[data-del]', 'click', async function (e, el) {
-      if (!confirm('Supprimer cette ligne ?')) return;
-      try { await db.remove('records', { eq: { id: el.dataset.del } }); router(); } catch (err) { fail(err); }
+      e.preventDefault();
+      if (!confirm('Supprimer cette saisie ?')) return;
+      try { await db.remove('records', { eq: { id: el.dataset.del, athlete_id: S.me.id } }); router(); } catch (err) { fail(err); }
     });
   }
 
@@ -985,7 +1012,7 @@
       '<label class="f">Nom affiché</label><input type="text" id="a-name" value="' + esc(S.me.full_name) + '">' +
       '<div class="actions"><button class="btn" id="a-savename">Enregistrer le nom</button></div></div>';
     if (isCoach()) html += '<div class="actions"><a class="btn" href="#/programmes">Programmes</a><a class="btn" href="#/invitations">Invitations</a></div>';
-    if (!db.demo) html += '<h2>Mot de passe</h2><div class="card"><input type="password" id="a-pw" placeholder="Nouveau mot de passe (6 caractères min.)" autocomplete="new-password">' +
+    if (!db.demo) html += '<h2>Mot de passe</h2><div class="card"><input type="password" id="a-pw" placeholder="Nouveau mot de passe (8 caractères min.)" autocomplete="new-password">' +
       '<div class="actions"><button class="btn" id="a-savepw">Changer le mot de passe</button></div></div>';
     html += '<h2>Installer l\'application</h2><div class="card small">' +
       '<b>iPhone</b> : ouvrir dans Safari, bouton Partager, « Sur l\'écran d\'accueil ».<br><b>Android</b> : menu ⋮ de Chrome, « Installer l\'application ».</div>';
@@ -1001,7 +1028,7 @@
       try { await db.update('profiles', S.me.id, { full_name: n }); S.me.full_name = n; S.profiles[S.me.id].full_name = n; toast('Nom enregistré'); router(); } catch (e) { fail(e); }
     };
     if ($('#a-savepw')) $('#a-savepw').onclick = async function () {
-      var pw = $('#a-pw').value; if (pw.length < 6) return toast('6 caractères minimum.', true);
+      var pw = $('#a-pw').value; if (pw.length < 8) return toast('8 caractères minimum.', true);
       try { await db.updatePassword(pw); $('#a-pw').value = ''; toast('Mot de passe changé'); } catch (e) { fail(e); }
     };
     on('[data-sw]', 'click', function (e, el) { db.switchUser(el.dataset.sw); location.hash = '#/'; boot(); });
@@ -1026,7 +1053,7 @@
             '<p style="text-align:center"><a href="#" id="forgot" class="small">Mot de passe oublié ?</a></p></form>'
           : '<form id="aform"><label class="f">Prénom et nom</label><input type="text" id="au-name" autocomplete="name" required>' +
             '<label class="f">E-mail</label><input type="email" id="au-email" autocomplete="email" required>' +
-            '<label class="f">Mot de passe (6 caractères min.)</label><input type="password" id="au-pw" autocomplete="new-password" minlength="6" required>' +
+            '<label class="f">Mot de passe (8 caractères min.)</label><input type="password" id="au-pw" autocomplete="new-password" minlength="8" maxlength="72" required>' +
             '<label class="f">Code d\'invitation du coach</label><input type="text" id="au-code" value="' + esc(invite) + '" placeholder="Ex. K7P2QX" style="text-transform:uppercase">' +
             '<p class="small muted">Le tout premier compte créé devient le compte coach (pas besoin de code).</p>' +
             '<div class="actions"><button class="btn primary block" type="submit">Créer mon compte</button></div></form>') + '</div>';
@@ -1055,7 +1082,7 @@
   }
   function viewNewPassword() {
     $('#app').innerHTML = '<div class="auth"><div class="logo"><img src="logo.png" alt=""><b>Nouveau mot de passe</b></div>' +
-      '<form id="npform"><input type="password" id="np" placeholder="6 caractères minimum" minlength="6" required autocomplete="new-password">' +
+      '<form id="npform"><input type="password" id="np" placeholder="8 caractères minimum" minlength="8" required autocomplete="new-password">' +
       '<div class="actions"><button class="btn primary block" type="submit">Enregistrer</button></div></form></div>';
     $('#npform').onsubmit = async function (e) {
       e.preventDefault();
@@ -1073,10 +1100,14 @@
       await router();
     } catch (e) {
       console.error(e);
-      $('#app').innerHTML = '<div class="auth"><div class="err">' + esc(friendly(e)) + '</div><div class="actions"><button class="btn" onclick="location.reload()">Réessayer</button></div></div>';
+      $('#app').innerHTML = '<div class="auth"><div class="err">' + esc(friendly(e)) + '</div><div class="actions"><button class="btn" id="retry">Réessayer</button></div></div>';
+      $('#retry').onclick = function () { location.reload(); };
     }
   }
   window.addEventListener('hashchange', function () { if (S.me) router(); });
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function () { });
+  // Empêche l'affichage de l'appli dans un cadre d'un autre site (anti-clickjacking)
+  if (window.top !== window.self) { document.body.innerHTML = ''; throw new Error('Affichage dans un cadre refusé'); }
   db.onAuth(function (ev) {
     if (ev === 'PASSWORD_RECOVERY') viewNewPassword();
     else if (ev === 'SIGNED_IN' && !S.me) boot();

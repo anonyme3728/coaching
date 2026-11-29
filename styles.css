@@ -235,3 +235,24 @@ video { width: 100%; max-height: 70vh; border-radius: 12px; background: #000; ma
 @media (min-width: 700px) {
   .pcts { grid-template-columns: repeat(6, 1fr); }
 }
+
+/* ---------- Note du coach ---------- */
+.cnote { margin-top: 10px; padding: 9px 12px; border-radius: 10px; background: rgba(108, 172, 227, .1); border-left: 3px solid var(--accent); white-space: pre-wrap; font-size: 14px; }
+.cnote-h { display: block; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .6px; color: var(--accent); margin-bottom: 2px; }
+
+/* ---------- Records dépliables ---------- */
+.rlift { padding: 0; }
+.rlift-h { width: 100%; display: flex; align-items: center; gap: 12px; padding: 14px; background: none; border: 0; cursor: pointer; text-align: left; }
+.rlift-h .kg { font-size: 20px; font-weight: 800; }
+.rlift-h svg { width: 18px; height: 18px; color: var(--muted); flex: none; }
+.rlift.open { border-color: var(--accent); }
+.rlift > :not(.rlift-h) { margin-left: 14px; margin-right: 14px; }
+.rlift > :last-child:not(.rlift-h) { margin-bottom: 14px; }
+.chart { width: 100%; height: auto; display: block; margin-top: 10px; }
+.ch-grid { stroke: var(--line); stroke-width: 1; }
+.ch-ax { fill: var(--muted); font-size: 10px; font-weight: 600; }
+.ch-area { fill: rgba(108, 172, 227, .14); }
+.ch-line { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.ch-dot { fill: var(--bg); stroke: var(--accent); stroke-width: 2; }
+.ch-dot.last { fill: var(--accent); }
+.ch-val { fill: var(--text); font-size: 11px; font-weight: 800; }
